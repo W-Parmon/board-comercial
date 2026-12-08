@@ -542,6 +542,47 @@
   .kpi .kvals .km small{font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;margin-top:3px;color:var(--cinza)}
   .kpi .kvals .vm small{color:var(--vermelho)}
   .kpi .kvals .az{color:#1D4ED8} .kpi .kvals .az small{color:#1D4ED8} .kpi .kvals .vd{color:#15803D} .kpi .kvals .vd small{color:#15803D}
+
+  /* Portos (1 quadro, Marítimo | Aéreo) */
+  #linhaPortos{margin-bottom:16px}
+  .pt-lados .pt-lado h3{text-align:center;font-size:15px}
+  .pt-lado h4,.rk-lado h4{font-size:11.5px;color:var(--cinza,#919191);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px;text-align:center}
+  .pt-sep{border:0;border-top:2px solid var(--dourado,#F8B133);margin:12px 0 4px}
+  /* Rankings da Análise Anual */
+  #rankHist{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+  .rk-toggle{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--vermelho,#C21A2B)}
+  .rk-toggle button{border:1px solid #ddd;background:#fff;border-radius:8px;padding:7px 14px;font-weight:700;font-size:12.5px;color:#555}
+  .rk-toggle button[aria-pressed="true"]{background:var(--vermelho,#C21A2B);border-color:var(--vermelho,#C21A2B);color:#fff}
+  .rk-card h3{font-size:13px;color:var(--vermelho,#C21A2B);text-transform:uppercase;margin:12px 0 6px}
+  .rk-card h3.c{text-align:center;font-size:15px}
+  .rk-anos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .rk-ano h5,.kb-col h5{font-size:12px;margin:0 0 6px;display:flex;align-items:center;gap:6px;color:#333}
+  .rk-ano h5 i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  ol.rk{list-style:none;margin:0;padding:0;counter-reset:rk}
+  ol.rk li{counter-increment:rk;display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #eee;font-size:12.5px;min-width:0}
+  ol.rk li::before{content:counter(rk);color:var(--cinza,#919191);font-size:11px;min-width:16px;text-align:right}
+  ol.rk li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  ol.rk li b{color:var(--vermelho,#C21A2B);font-variant-numeric:tabular-nums}
+  .kb{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+  .kb-col{flex:0 0 200px;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:8px}
+  .kb-col h5{justify-content:center;color:var(--vermelho,#C21A2B);text-transform:uppercase}
+  .kb-col ol.rk li{font-size:11.5px;padding:4px 1px}
+  .rk-lados{display:grid;grid-template-columns:1fr 1fr;gap:22px} .rk-lado{min-width:0}
+  @media (max-width:900px){.rk-lados,.pt-lados{grid-template-columns:1fr}}
+
+  .rk-bars .hb{grid-template-columns:minmax(90px,40%) 1fr 48px}
+  .rk-bars .hb .fill{background:#16A34A}
+  .rk-bars .hb .rot em{font-style:normal;color:var(--cinza,#919191);font-size:10.5px;display:inline-block;min-width:16px}
+  .kb-col{flex:0 0 230px}
+  .kb-col .rk-bars .hb{grid-template-columns:1fr 34px;gap:2px 6px;padding:3px 0}
+  .kb-col .rk-bars .hb .rot{grid-column:1/-1;font-size:11.5px}
+  #gridHistLucro{margin-top:16px}
+  .rk-rosca{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .rk-rosca svg{width:100%;max-width:220px;height:auto}
+  .rk-rosca .rk-num text{fill:#fff;font-size:12px;font-weight:700;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px}
+  .rk-rosca .rk-tot{font-size:20px;font-weight:700;fill:var(--vermelho,#C21A2B)} .rk-rosca .rk-totl{font-size:10px;fill:#919191}
+  .rk-rosca .leg-pz{width:100%;font-size:12px}
+  .kb-col .rk-rosca svg{max-width:170px} .kb-col .rk-rosca .leg-pz{font-size:11px}
 </style>
 </head>
 <body>
@@ -658,7 +699,7 @@
         </div>
       </div>
     <div class="titulo-mes" id="tituloMes"></div>
-    <div id="blocoAnual" class="hidden"><div class="gridH" id="gridHist"></div></div>
+    <div id="blocoAnual" class="hidden"><div class="gridH" id="gridHist"></div><div id="rankHist"></div><div class="gridH" id="gridHistLucro"></div></div>
     <div id="blocoMes" class="so-mes">
     <div class="kpis">
       <div class="kpi"><button class="lupa" type="button" data-det="criadas" title="Ver propostas" aria-label="Ver propostas"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button><div class="lbl" id="kPropLbl">Propostas criadas</div><div class="val kvals"><span class="km vm"><span id="kProp">–</span><small class="no-proc">Criadas</small></span><span class="km az no-proc"><b id="kPropAnd">–</b><small>Em Andamento</small></span><span class="km vd no-proc"><b id="kPropApr">–</b><small>Aprovadas</small></span></div><div class="sub" id="kPropSub">cada referência contada uma vez</div></div>
@@ -675,11 +716,10 @@
       <div class="card"><button class="lupa" type="button" data-det="cliente" title="Ver propostas" aria-label="Ver propostas"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button><h2>Total por Cliente</h2><div class="nota" id="notaCliente">Propostas únicas</div><div class="hbars" id="gCliente"></div><button class="btn ghost small mais hidden" id="maisCliente" type="button"></button></div>
     </div>
     <div class="grid2 so-mes" id="linha2">
-      <div class="card so-proc" id="cardPortosOrig"><h2>Portos de Origem</h2><div class="nota" id="notaPortosOrig"></div><div class="portos" id="gPortosOrig"></div></div>
-      <div class="card so-proc" id="cardPortosDest"><h2>Portos de Destino</h2><div class="nota" id="notaPortosDest"></div><div class="portos" id="gPortosDest"></div></div>
       <div class="card no-proc"><button class="lupa" type="button" data-det="vendedor" title="Ver propostas" aria-label="Ver propostas"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button><h2>Total por Vendedor</h2><div class="nota">Propostas únicas</div><div class="vbars" id="gVend"></div></div>
       <div class="card no-proc"><button class="lupa" type="button" data-det="inside" title="Ver propostas" aria-label="Ver propostas"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button><h2>Total por Inside</h2><div class="nota">Conforme a coluna Emissor</div><div class="hbars" id="gInside"></div><button class="btn ghost small mais hidden" id="maisInside" type="button"></button></div>
     </div>
+    <div class="so-mes" id="linhaPortos"><div class="card" id="cardPortos"><h2>Portos de Origem e Destino</h2><div class="nota" id="notaPortos"></div><div class="portos pt-lados" id="gPortos"></div></div></div>
     <div class="grid2" id="gridPerdas">
       <div class="card" id="cardPerdasCli"><button class="lupa" type="button" data-det="perdasCli" title="Ver rotas perdidas" aria-label="Ver rotas perdidas"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
         <h2>Clientes com Maior Recusa de Proposta no Mês</h2><div class="nota" id="notaPerdasCli"></div>
@@ -829,6 +869,7 @@ function selecionarPeriodo(props, de, ate) {
   return props.filter(p => dentro(p.criacao, de, ate));
 }
 
+const catTransp = r => /a[ée]re/i.test(r.produto || '') ? 'cia' : /mar[ií]tim/i.test(r.produto || '') ? ({ FCL:'arm', LCL:'col' })[norm(r.tipo_carga)] || null : null;
 const STATUS_FORA_SIT = new Set(['CANCELADA','EM ESTUDO','ESTUDO DE VIABILIDADE']);
 function calcularMetricas(rotas, clientes, de, ate, hoje) {
   // 1) agrupa rotas por proposta
@@ -842,6 +883,7 @@ function calcularMetricas(rotas, clientes, de, ate, hoje) {
   const lista = selecionarPeriodo([...props.values()], de, ate);
 
   const porCliente = new Map(), porAgente = new Map(), porVendedor = new Map(), porEmissor = new Map(), porStatusRota = new Map(), porTransp = new Map();
+  const porArm = new Map(), porCol = new Map(), porCiaA = new Map(), porOrigMar = new Map(), porDestMar = new Map(), porOrigAer = new Map(), porDestAer = new Map();
   let multiRota = 0, totalRotas = 0, aprovadasN = 0, emAndamento = 0, aprovadasSit = 0;
   const detalhe = [];   // uma linha por proposta, para as telas de detalhamento
   const leadTimes = []; let leadIgnorados = 0;
@@ -854,6 +896,16 @@ function calcularMetricas(rotas, clientes, de, ate, hoje) {
     new Set(p.rotas.map(r => r.cia_armador_coloader || 'Sem transportador')).forEach(t => contar(porTransp, t));   // armador / coloader / cia aérea: 1x por transportador
     contar(porEmissor, p.emissor || 'Sem emissor');
     if (p.rotas.length >= 2) multiRota++;
+    { // transportador em 3 (Aérea = Cia Aérea · Marítima FCL = Armador · Marítima LCL = Coloader) e portos por modalidade — 1x por proposta
+      const v = { arm:new Set(), col:new Set(), cia:new Set(), om:new Set(), dm:new Set(), oa:new Set(), da:new Set() };
+      for (const r of p.rotas){
+        const t = r.cia_armador_coloader, c = catTransp(r); if (c && t) v[c].add(t);
+        if (ehMaritimo(r)){ v.om.add(r.origem || 'Sem origem'); v.dm.add(r.destino || 'Sem destino'); }
+        else if (ehAereo(r)){ v.oa.add(r.origem || 'Sem origem'); v.da.add(r.destino || 'Sem destino'); }
+      }
+      v.arm.forEach(k => contar(porArm, k)); v.col.forEach(k => contar(porCol, k)); v.cia.forEach(k => contar(porCiaA, k));
+      v.om.forEach(k => contar(porOrigMar, k)); v.dm.forEach(k => contar(porDestMar, k)); v.oa.forEach(k => contar(porOrigAer, k)); v.da.forEach(k => contar(porDestAer, k));
+    }
     totalRotas += p.rotas.length;
     for (const r of p.rotas) contar(porStatusRota, r.status || 'Sem status');
 
@@ -911,6 +963,8 @@ function calcularMetricas(rotas, clientes, de, ate, hoje) {
     porCliente: ordenar(porCliente),
     porAgente: ordenar(porAgente),
     porTransp: ordenar(porTransp),
+    porArm: ordenar(porArm), porCol: ordenar(porCol), porCiaA: ordenar(porCiaA),
+    porOrigMar: ordenar(porOrigMar), porDestMar: ordenar(porDestMar), porOrigAer: ordenar(porOrigAer), porDestAer: ordenar(porDestAer),
     porVendedor: ordenar(porVendedor),
     porEmissor: ordenar(porEmissor),
     porStatusRota: ordenar(porStatusRota),
@@ -1143,12 +1197,12 @@ async function carregarDados(){
   try{
     // o banco já limita cada vendedor ao seu grupo; no perfil Projetos vendo como vendedor, o recorte é feito aqui
     const filtro = ehProjetos() && acesso.vendedor_chave ? acesso.vendedor_chave : '';
-    PROCS = await buscarTudo('com_processos','numero_processo,numero_proposta,data_criacao_si,data_embarque,produto,cliente,vendedor,origem,destino,armador,cia,teus,cancelado,agente_internacional', filtro)
+    PROCS = await buscarTudo('com_processos','numero_processo,numero_proposta,data_criacao_si,data_embarque,produto,cliente,vendedor,origem,destino,armador,cia,coloader,teus,cancelado,agente_internacional', filtro)
       .then(L => L.filter(p => p.data_criacao_si)).catch(e => { console.error('processos', e); return []; });
     PROSP = await buscarTudo('com_prospectos','nome_completo,apelido,cnpj,vendedor,data_criacao,inicio_prospeccao,data_limite_prospeccao,ativo', filtro)
       .then(L => L.filter(x => x.ativo !== false)).catch(e => { console.error('prospectos', e); return []; });   // opcional
     [ROTAS, CLIENTES, LUCRO, EMB, PRAZOS] = await Promise.all([
-      buscarTudo('com_propostas_rotas','numero_proposta,status,motivo,complemento_motivo,cliente,vendedor,emissor,produto,origem,destino,agente_internacional,cia_armador_coloader,data_criacao,data_aprovacao,data_validade', filtro),
+      buscarTudo('com_propostas_rotas','numero_proposta,tipo_carga,status,motivo,complemento_motivo,cliente,vendedor,emissor,produto,origem,destino,agente_internacional,cia_armador_coloader,data_criacao,data_aprovacao,data_validade', filtro),
       buscarTudo('com_clientes','nome_completo,cnpj,vendedor,data_criacao,data_ativacao_prospecto,ativo_em_dias,ultimo_embarque,dias_sem_embarcar', filtro),
       ehDiretoria() ? buscarTudo('com_lucro','numero_processo,cliente,vendedor,agente_internacional,cia,data_recebimento,lucro_liquido', filtro)
         : ehVendedor() ? buscarTudo('com_comissao','numero_processo,modalidade,cliente,vendedor,data_recebimento,total_processo,comissao_total', filtro)
@@ -1391,12 +1445,23 @@ function metricasProc(de, ate, L){
   const porCampo = f => { const m = new Map(); criados.forEach(p => { const k = f(p); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')); };
   const top = (lista, campo) => { const m = new Map(); lista.forEach(p => { const k = p[campo] || 'Não informado'; m.set(k, (m.get(k) || 0) + 1); });
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, 5); };
+  const topT = (lista, campo) => { const m = new Map(); lista.forEach(p => { const k = p[campo] || 'Não informado'; m.set(k, (m.get(k) || 0) + 1); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')); };
   return { sis: criados.length, canc: criados.filter(p => p.cancelado).length, emb: emb.length, teus: criados.reduce((t, p) => t + (Number(p.teus) || 0), 0),
     origMar: top(criados.filter(ehMaritimo), 'origem'), origAer: top(criados.filter(ehAereo), 'origem'),
     destMar: top(criados.filter(ehMaritimo), 'destino'), destAer: top(criados.filter(ehAereo), 'destino'),
     porCliente: porCampo(p => p.cliente || 'Sem cliente'), porAgente: porCampo(p => p.agente_internacional || 'Sem agente'),
-    porTransp: porCampo(p => p.armador || p.cia || 'Sem transportador') };
+    porTransp: porCampo(p => p.armador || p.cia || 'Sem transportador'),
+    porArm: porCampo(p => p.armador || 'Sem armador'), porCol: porCampo(p => p.coloader || 'Sem coloader'), porCiaA: porCampo(p => p.cia || 'Sem cia'),
+    porOrigMar: topT(criados.filter(ehMaritimo), 'origem'), porDestMar: topT(criados.filter(ehMaritimo), 'destino'),
+    porOrigAer: topT(criados.filter(ehAereo), 'origem'), porDestAer: topT(criados.filter(ehAereo), 'destino') };
 }
+function tabPortos(rotulo, pares, un){
+  return `<table><thead><tr><th>#</th><th>${rotulo}</th><th class="n">${un}</th></tr></thead><tbody>`
+    + (pares.length ? pares.map(([k, v], i) => `<tr><td class="pos">${i + 1}</td><td>${esc(k)}</td><td class="n">${fmt(v)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="vazio">Sem dados no mês.</td></tr>') + '</tbody></table>';
+}
+const ladoPortos = (titulo, rotulo, orig, dest, un) => `<div class="pt-lado"><h3>${titulo}</h3><h4>Top 5 Origens</h4>${tabPortos(rotulo, orig, un)}<hr class="pt-sep"><h4>Top 5 Destinos</h4>${tabPortos(rotulo, dest, un)}</div>`;
 function tabelaPortos(titulo, rotulo, pares){
   return `<div><h3>${titulo}</h3><table><thead><tr><th>#</th><th>${rotulo}</th><th class="n">SIs</th></tr></thead><tbody>`
     + (pares.length ? pares.map(([k, v], i) => `<tr><td class="pos">${i + 1}</td><td>${esc(k)}</td><td class="n">${fmt(v)}</td></tr>`).join('')
@@ -1438,9 +1503,6 @@ function renderizar(){
     $('kRotas').textContent = fmt(P.emb);  $('kRotasSub').textContent = variacao(P.emb, PA.emb);
     $('kAprov').textContent = fmt(P.canc); $('kAprovSub').textContent = variacao(P.canc, PA.canc);
     $('kLead').textContent = fmt(P.teus);  $('kLeadSub').textContent = variacao(P.teus, PA.teus) + ' · SIs criadas no mês';
-    $('notaPortosOrig').textContent = $('notaPortosDest').textContent = 'SIs criadas no mês (data de Abertura da SI)';
-    $('gPortosOrig').innerHTML = tabelaPortos('Top 5 Origens | Marítimo', 'Porto', P.origMar) + tabelaPortos('Top 5 Origens | Aéreo', 'Aeroporto', P.origAer);
-    $('gPortosDest').innerHTML = tabelaPortos('Top 5 Destinos | Marítimo', 'Porto', P.destMar) + tabelaPortos('Top 5 Destinos | Aéreo', 'Aeroporto', P.destAer);
   }
 
   pizza($('gStatus'), M.porStatusRota, M.totalRotas);
@@ -1449,6 +1511,12 @@ function renderizar(){
   barras($('gCliente'), M.porCliente, M.totalPropostas, 10, 'maisCliente');
   barras($('gAgente'), M.porAgente, M.totalPropostas, 10, 'maisAgente');
   barras($('gTransp'), M.porTransp, M.totalPropostas, 10, 'maisTransp');
+  { // Portos de Origem e Destino (Diretoria: SIs criadas no mês · demais visões: propostas criadas no mês)
+    const PP = modoProc() ? metricasProc(de, ate) : { origMar:M.porOrigMar.slice(0,5), destMar:M.porDestMar.slice(0,5), origAer:M.porOrigAer.slice(0,5), destAer:M.porDestAer.slice(0,5) };
+    const un = modoProc() ? 'SIs' : 'Propostas';
+    $('notaPortos').textContent = modoProc() ? 'SIs criadas no mês (data de Abertura da SI)' : 'Propostas criadas no mês · proposta com rotas para portos diferentes conta em cada porto';
+    $('gPortos').innerHTML = ladoPortos('Marítimo', 'Porto', PP.origMar, PP.destMar, un) + ladoPortos('Aéreo', 'Aeroporto', PP.origAer, PP.destAer, un);
+  }
   if (modoProc()){                                   // Diretoria: contagem por SIs criadas no mês
     const P2 = metricasProc(de, ate);
     barras($('gCliente'), P2.porCliente, P2.sis, 10, 'maisCliente');
@@ -1773,14 +1841,14 @@ const HIST = [
   { id:'canc',   proc:true, titulo:'Processos Cancelados',   val: m => m.proc.canc, menorMelhor:true },
   { id:'teus',   proc:true, titulo:'Total de Teus (SIs criadas)', val: m => m.proc.teus },
   { id:'prop',   semProc:true, titulo:'Propostas criadas',          val: m => m.totalPropostas },
-  { id:'status', semProc:true, titulo:'Total por Status',           dim:'porStatusRota' },
-  { id:'cli',    semProc:true, titulo:'Total por Cliente',      dim:'porCliente', dedicado:'cliente' },
-  { id:'pCli',   proc:true, titulo:'Total por Cliente (SIs criadas)', dim:'pCli', total: m => m.proc.sis, dedicado:'cliente' },
-  { id:'vend',   semProc:true, titulo:'Total por Vendedor',     dim:'porVendedor', dedicado:'vendedor', horizontal:true },
-  { id:'inside', semProc:true, titulo:'Total por Inside', dim:'porEmissor', dedicado:'inside sales', horizontal:true },
-  { id:'agente', semProc:true, titulo:'Total por Agente Internacional', dim:'porAgente', dedicado:'agente' },
-  { id:'pAgente', proc:true, titulo:'Total por Agente Internacional (SIs criadas)', dim:'pAgente', total: m => m.proc.sis, dedicado:'agente' },
-  { id:'pTransp', proc:true, titulo:'Total por Transportador (SIs criadas)', dim:'pTransp', total: m => m.proc.sis, dedicado:'transportador' },
+  { rank:true, id:'status', semProc:true, titulo:'Total por Status',           dim:'porStatusRota' },
+  { rank:true, id:'cli',    semProc:true, titulo:'Total por Cliente',      dim:'porCliente', dedicado:'cliente' },
+  { rank:true, id:'pCli',   proc:true, titulo:'Total por Cliente (SIs criadas)', dim:'pCli', total: m => m.proc.sis, dedicado:'cliente' },
+  { rank:true, id:'vend',   semProc:true, titulo:'Total por Vendedor',     dim:'porVendedor', dedicado:'vendedor', horizontal:true },
+  { rank:true, id:'inside', semProc:true, titulo:'Total por Inside', dim:'porEmissor', dedicado:'inside sales', horizontal:true },
+  { rank:true, id:'agente', semProc:true, titulo:'Total por Agente Internacional', dim:'porAgente', dedicado:'agente' },
+  { rank:true, id:'pAgente', proc:true, titulo:'Total por Agente Internacional (SIs criadas)', dim:'pAgente', total: m => m.proc.sis, dedicado:'agente' },
+  { rank:true, id:'pTransp', proc:true, titulo:'Total por Transportador (SIs criadas)', dim:'pTransp', total: m => m.proc.sis, dedicado:'transportador' },
   { id:'novos',  titulo:'Clientes Ganhos no Mês',             val: m => m.novosClientes.length },
   { id:'lead',   semProc:true, titulo:'Lead time médio (dias)',     val: m => m.leadTimeMedio, media:true, menorMelhor:true },
   { id:'venc',   semProc:true, titulo:'Propostas vencidas',         val: m => m.vencidas.length, menorMelhor:true },
@@ -1797,7 +1865,7 @@ function serieAno(ano){
     const m = calcularMetricas(rotas, clis, de, ate, hoje);
     const lc = lucroPeriodo(de, ate, { vendedor: filtroH.vendedor, agente: filtroH.agente, cia: filtroH.cia, produto: filtroH.produto, cliente: filtroH.cliente }); m.lucroTotal = lc.total; m.lucroVend = lc.pares;
     ['porStatusRota','porVendedor','porEmissor','porCliente','porAgente','lucroVend'].forEach(k => m[k + 'Map'] = new Map(m[k]));
-    if (modoProc()){ m.proc = metricasProc(de, ate, procs); m.pCli = m.proc.porCliente; m.pAgente = m.proc.porAgente; m.pTransp = m.proc.porTransp;
+    if (modoProc()){ m.proc = metricasProc(de, ate, procs);   // rankings da Diretoria leem m.proc m.pCli = m.proc.porCliente; m.pAgente = m.proc.porAgente; m.pTransp = m.proc.porTransp;
       ['pCli','pAgente','pTransp'].forEach(k => m[k + 'Map'] = new Map(m[k])); }
     return m;
   });
@@ -1858,7 +1926,7 @@ function renderHistorico(){
   const largCard = Math.max(320, Math.round((gl - 16 * (cols - 1)) / cols - 34)), altCard = largCard > 500 ? 260 : 210;
   $('legenda').innerHTML = `<span><i style="background:${COR_ATUAL}"></i>${ANO_BASE}</span>` +
     anosComp.map((a, i) => `<span><i style="background:${corComp(i)}"></i>${a}</span>`).join('');
-  $('gridHist').innerHTML = HIST.filter(def => (!def.lucro || veLucro()) && (def.proc ? modoProc() : !(def.semProc && modoProc()))).map(def => {
+  const cardsH = HIST.filter(def => !def.rank && (!def.lucro || veLucro()) && (def.proc ? modoProc() : !(def.semProc && modoProc()))).map(def => {
     const seletor = def.id === 'lucro' && FILTROS_H.some(F => !['vendedor','agente','cia','produto'].includes(F.id) && temF(F.id)) ? '<div class="aviso-f">Lucro vem dos processos: aqui valem só os filtros de vendedor, produto, agente e armador/cia</div>'
       : def.id === 'novos' && FILTROS_H.some(F => !['vendedor','cliente'].includes(F.id) && temF(F.id)) ? '<div class="aviso-f">Novos clientes: só valem os filtros de vendedor e cliente</div>' : '';
     let dedicado = '';
@@ -1883,11 +1951,82 @@ function renderHistorico(){
     ultimoHist[def.id] = { def: defG, a, comps, extra, resumo: resumo + ((selCard[def.id] || []).length ? ` · ${def.dedicado}: <b>${esc(selCard[def.id].join(', '))}</b>` : ''), seletor };
     const lupaDet = def.id === 'novos' ? `<button class="lupa lupa-det" type="button" data-det-ano="novosAno" title="Ver os novos clientes" aria-label="Ver os novos clientes"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>` : '';
     return `<div class="cardH${def.area ? ' larga' : ''}">${lupaH}${lupaDet}<h2>${def.titulo}</h2><div class="acum">${resumo}</div>${dedicado}${seletor}${def.area ? `<div class="combo-scroll">${grafico(a, comps, defG)}</div>` : grafico(a, comps, defG)}${extra}</div>`;
-  }).join('');
+  });
+  const iLucro = HIST.filter(def => !def.rank && (!def.lucro || veLucro()) && (def.proc ? modoProc() : !(def.semProc && modoProc()))).findIndex(def => def.id === 'lucro');
+  $('gridHist').innerHTML = cardsH.filter((_, i) => i !== iLucro).join('');
+  $('gridHistLucro').innerHTML = iLucro >= 0 ? cardsH[iLucro] : '';
+  renderRankings(sA, sCs);
   ligarMulti($('gridHist'), (chave, vals) => { selCard[chave.slice(5)] = vals; renderHistorico(); });
+  ligarMulti($('gridHistLucro'), (chave, vals) => { selCard[chave.slice(5)] = vals; renderHistorico(); });
   renderFiltrosH();
   preencherAlturas();
 }
+/* ---------- Rankings da Análise Anual (Top 10 / Top 5) ---------- */
+let rankModo = 'anual';                     // 'anual' = ano todo · 'mes' = mês a mês (colunas por mês)
+const RANKS = [
+  { id:'cli',    titulo:'Total por Cliente',              n:10, k:'porCliente' },
+  { id:'vend',   titulo:'Total por Vendedor',             n:10, k:'porVendedor', semProc:true },
+  { id:'inside', titulo:'Total por Inside',               n:10, k:'porEmissor',  semProc:true },
+  { id:'agente', titulo:'Total por Agente Internacional', n:10, k:'porAgente' },
+  { id:'transp', titulo:'Total por Transportador',        n:10, grupos:[['Armador','porArm'], ['Coloader','porCol'], ['Cia Aérea','porCiaA']] },
+  { id:'status', titulo:'Total por Status',               n:99, k:'porStatusRota', semProc:true, rosca:true, comVazio:true, cor:(rot, i) => corStatus(rot, i) },
+  { id:'portos', titulo:'Portos de Origem e Destino',     n:5,  rosca:true, lados:[['Marítimo', [['Top 5 Origens','porOrigMar'], ['Top 5 Destinos','porDestMar']]], ['Aéreo', [['Top 5 Origens','porOrigAer'], ['Top 5 Destinos','porDestAer']]]] },
+];
+const rkVazio = n => /^(Sem |Não informado$)/.test(n);
+const rkFonte = (m, k) => (modoProc() ? m.proc && m.proc[k] : m[k]) || [];
+function rkSoma(serie, k, ate, comVazio){
+  const t = new Map();
+  for (let i = 0; i <= ate; i++){ const m = serie && serie[i]; if (m) rkFonte(m, k).forEach(([n, v]) => t.set(n, (t.get(n) || 0) + v)); }
+  return [...t.entries()].filter(x => comVazio || !rkVazio(x[0])).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+}
+const rkMes = (serie, k, i, comVazio) => { const m = serie && serie[i]; return m ? rkFonte(m, k).filter(x => comVazio || !rkVazio(x[0])) : []; };
+const rkLista = (pares, n) => { const L = pares.slice(0, n), max = Math.max(1, ...L.map(x => x[1]));
+  return L.length ? `<div class="hbars rk-bars">${L.map(([k, v], i) => `<div class="hb" data-t="${esc(k)}: ${fmt(v)}"><div class="rot"><em>${i + 1}</em>${esc(k)}</div><div class="trk"><div class="fill" style="width:${(100 * v / max).toFixed(2)}%"></div></div><div class="num">${fmt(v)}</div></div>`).join('')}</div>` : '<div class="vazio">Sem dados</div>'; };
+const CORES_ROSCA = ['#C21A2B','#F8B133','#00A2E8','#16A34A','#7C3AED','#0D9488','#F97316','#DB2777','#4B5563','#A16207'];
+// rosca: fatia mínima de 7% para a contagem ficar visível (a proporção real está no número e no %)
+function rkRosca(pares, n, corFn){
+  const L = pares.slice(0, n), tot = L.reduce((t, x) => t + x[1], 0);
+  if (!L.length || !tot) return '<div class="vazio">Sem dados</div>';
+  const cor = (rot, i) => corFn ? corFn(rot, i) : CORES_ROSCA[i % CORES_ROSCA.length];
+  const MIN = L.length > 1 ? 0.07 : 0, w0 = L.map(x => Math.max(x[1] / tot, MIN)), sw = w0.reduce((a, b) => a + b, 0), w = w0.map(x => x / sw);
+  const C = 100, R = 78, r = 46, pct = v => (100 * v / tot).toFixed(1).replace('.', ',') + '%';
+  let a = -Math.PI / 2, fatias = '', rots = '';
+  L.forEach(([rot, v], i) => {
+    const t = `${esc(rot)}: ${fmt(v)} (${pct(v)})`;
+    if (L.length === 1){ fatias += `<circle cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke="${cor(rot, i)}" stroke-width="${R - r}" data-t="${t}"/>`;
+      rots += `<text x="${C}" y="${C - (R + r) / 2 + 4}" text-anchor="middle">${fmt(v)}</text>`; return; }
+    const b = a + 2 * Math.PI * w[i], g = b - a > Math.PI ? 1 : 0, P = (rr, an) => `${(C + rr * Math.cos(an)).toFixed(2)} ${(C + rr * Math.sin(an)).toFixed(2)}`;
+    fatias += `<path d="M${P(R, a)}A${R} ${R} 0 ${g} 1 ${P(R, b)}L${P(r, b)}A${r} ${r} 0 ${g} 0 ${P(r, a)}Z" fill="${cor(rot, i)}" stroke="#fff" stroke-width="1.5" data-t="${t}"/>`;
+    const m = (a + b) / 2, rm = (R + r) / 2;
+    rots += `<text x="${(C + rm * Math.cos(m)).toFixed(1)}" y="${(C + rm * Math.sin(m) + 4).toFixed(1)}" text-anchor="middle">${fmt(v)}</text>`;
+    a = b;
+  });
+  return `<div class="rk-rosca"><svg viewBox="0 0 200 200" role="img">${fatias}<g class="rk-num">${rots}</g><text x="${C}" y="${C - 2}" text-anchor="middle" class="rk-tot">${fmt(tot)}</text><text x="${C}" y="${C + 13}" text-anchor="middle" class="rk-totl">total</text></svg>
+    <div class="leg-pz">${L.map(([rot, v], i) => `<div data-t="${esc(rot)}: ${fmt(v)} (${pct(v)})"><i style="background:${cor(rot, i)}"></i><span>${esc(rot)}</span><b>${fmt(v)}</b><em>${pct(v)}</em></div>`).join('')}</div></div>`;
+}
+function rkBloco(k, n, sA, sCs, r){
+  r = r || {}; const vis = pares => r.rosca ? rkRosca(pares, n, r.cor) : rkLista(pares, n);
+  if (rankModo === 'anual'){
+    const anos = [ANO_BASE, ...anosComp], ss = [sA, ...sCs], ate = mesBase();
+    return `<div class="rk-anos">${anos.map((a, i) => `<div class="rk-ano"><h5><i style="background:${i ? corComp(i - 1) : COR_ATUAL}"></i>${a} · Jan–${MESES[ate]}</h5>${vis(rkSoma(ss[i], k, ate, r.comVazio))}</div>`).join('')}</div>`;
+  }
+  return `<div class="kb">${MESES.slice(0, mesBase() + 1).map((mn, i) => `<div class="kb-col"><h5>${mn}/${ANO_BASE}</h5>${vis(rkMes(sA, k, i, r.comVazio))}</div>`).join('')}</div>`;
+}
+function renderRankings(sA, sCs){
+  const un = modoProc() ? 'SIs criadas' : 'propostas criadas';
+  const html = RANKS.filter(r => !(r.semProc && modoProc())).map(r => {
+    let corpo;
+    if (r.grupos) corpo = r.grupos.map(([nome, k]) => `<div class="rk-grupo"><h3>${nome}</h3>${rkBloco(k, r.n, sA, sCs)}</div>`).join('');
+    else if (r.lados) corpo = `<div class="rk-lados">${r.lados.map(([lado, ls]) => `<div class="rk-lado"><h3 class="c">${lado}</h3>${ls.map(([t, k], i) => `${i ? '<hr class="pt-sep">' : ''}<h4>${t}</h4>${rkBloco(k, r.n, sA, sCs, r)}`).join('')}</div>`).join('')}</div>`;
+    else corpo = rkBloco(r.k, r.n, sA, sCs, r);
+    const nota = r.id === 'transp' ? (modoProc() ? 'Colunas Armador, Co-Loader e Cia do processo' : 'Pela proposta: Marítima FCL = Armador · Marítima LCL = Coloader · Aérea = Cia Aérea')
+      : r.id === 'portos' ? (modoProc() ? 'Portos das SIs criadas' : 'Proposta com rotas para portos diferentes conta em cada porto') : '';
+    if (r.id === 'status') return `<div class="cardH rk-card"><h2>${r.titulo}</h2><div class="acum">Todas as rotas contam — uma proposta com 2 rotas soma 2</div>${corpo}</div>`;
+    return `<div class="cardH rk-card"><h2>${r.titulo} — Top ${r.n}</h2><div class="acum">Contagem de ${un}${nota ? ' · ' + nota : ''}</div>${corpo}</div>`;
+  }).join('');
+  $('rankHist').innerHTML = `<div class="rk-toggle"><span>Rankings:</span><button type="button" data-rk="anual" aria-pressed="${rankModo === 'anual'}">Ranking anual</button><button type="button" data-rk="mes" aria-pressed="${rankModo === 'mes'}">Mês a mês</button></div>` + html;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rk]'); if (!b) return; rankModo = b.dataset.rk; renderHistorico(); });
 // cards da mesma linha ficam com a altura do maior: o gráfico de cada card cresce para ocupar o espaço que sobra
 function preencherAlturas(){
   const cards = [...$('gridHist').querySelectorAll('.cardH:not(.larga)')];
