@@ -110,6 +110,8 @@ function converter(bruto, mapa){
       o[campo] = DATAS.has(campo) ? dataISO(v) : NUMS.has(campo) ? numero(v) : texto(v);
     }
     if (o.data_validade) o.data_validade = o.data_validade.slice(0,10);
+    // relatório de propostas novo: "Agente Internacional" virou "Agente da Rota" + "Agente da Proposta" (usa o da rota; se vazio, o da proposta)
+    if (mapa === MAPA && !o.agente_internacional) o.agente_internacional = texto(r['Agente da Rota']) || texto(r['Agente da Proposta']);
     if (o.ativo_em_dias != null) o.ativo_em_dias = Math.round(o.ativo_em_dias);
     if (o.dias_sem_embarcar != null) o.dias_sem_embarcar = Math.round(o.dias_sem_embarcar);
     return o;
