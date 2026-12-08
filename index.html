@@ -651,7 +651,7 @@
                 <div class="mes-grade" id="mesGrade"></div>
               </div></div></div>
           <div id="comboFiltros"></div>
-          <div class="campo-f campo-comp"><label class="rot-f" for="fCompBtn">Comparar Ano Atual com</label>
+          <div class="campo-f campo-comp"><label class="rot-f" for="fCompBtn">Análise Anual</label>
             <div class="multi" id="fComparar"><button type="button" class="multi-btn" id="fCompBtn" aria-haspopup="true" aria-expanded="false">Sem comparação</button>
               <div class="multi-painel hidden" id="fCompPainel" role="group" aria-label="Anos para comparar"><div id="fCompLista"></div>
                 <div class="comp-apl"><button class="btn" id="btnAplicar" type="button">Aplicar</button></div></div></div></div>
@@ -1405,7 +1405,7 @@ function tabelaPortos(titulo, rotulo, pares){
 const ROT_KPI = { kPropLbl:['Propostas criadas','SIs Criadas'], kRotasLbl:['Rotas criadas','Processos Embarcados'], kAprovLbl:['SIs Criadas','Processos Cancelados'], kLeadLbl:['Lead time médio','Total de Teus'] };
 function renderizarTitulo(){
   const vigente = mesSel.ano === new Date().getFullYear() && mesSel.m === new Date().getMonth();
-  $('tituloMes').innerHTML = modoAnual() ? `Visão anual de <b>${ANO_ATUAL}</b> comparada com <b>${anosComp.join(', ')}</b> — mês a mês`
+  $('tituloMes').innerHTML = modoAnual() ? `Visão anual de <b>${ANO_BASE}</b>${anosComp.length ? ` comparada com <b>${anosComp.join(', ')}</b>` : ''} — mês a mês`
     : `Resultados de <b>${MESES_LONGOS[mesSel.m]}/${mesSel.ano}</b> — ${modoProc() ? 'processos' : BASES_DATA[BASE_DATA]} no ${vigente ? 'mês vigente' : 'mês selecionado'}`;
 }
 function renderizar(){
@@ -1465,11 +1465,11 @@ function renderizar(){
 /* ---------- Período das listas: mês escolhido; no modo histórico o campo Mês é ignorado
    e as listas cobrem o ano atual inteiro + os anos marcados para comparação ---------- */
 function periodos(){
-  return modoAnual() ? [ANO_ATUAL, ...anosComp].map(a => [`${a}-01-01`, `${a}-12-31`]) : [limitesMes(mesSel.ano, mesSel.m)];
+  return modoAnual() ? [ANO_BASE, ...anosComp].map(a => [`${a}-01-01`, `${a}-12-31`]) : [limitesMes(mesSel.ano, mesSel.m)];
 }
 const faixaDe = (d, rs) => d ? rs.find(([de, ate]) => d >= de && d <= ate) : null;
-const termoPeriodo = () => modoAnual() ? `em ${[ANO_ATUAL, ...anosComp].join(', ')}` : 'no mês';
-const rotuloPeriodo = () => modoAnual() ? [ANO_ATUAL, ...anosComp].join(', ') : `${MESES_LONGOS[mesSel.m]}/${mesSel.ano}`;
+const termoPeriodo = () => modoAnual() ? `em ${[ANO_BASE, ...anosComp].join(', ')}` : 'no mês';
+const rotuloPeriodo = () => modoAnual() ? [ANO_BASE, ...anosComp].join(', ') : `${MESES_LONGOS[mesSel.m]}/${mesSel.ano}`;
 function renderListas(){ quadroPerdas(); tabelaNovos(); tabelaProsp(); quadroEmbarque(); }
 /* ---------- Faturamento Previsto (PROCESSOS EMBARCADOS + prazo de pagamento do cadastro) ----------
    base: importação (IM/IA) = Prev de Chegada; exportação (EM/EA) = Data de Embarque
@@ -1739,7 +1739,7 @@ $('fMes').onchange = () => {
   mesSel = { ano: a, m: m - 1 }; if (ROTAS.length || LUCRO.length) renderizar();
 };
 // comparação de anos: sem anos marcados = visão do mês; com anos = visão anual (Jan–Dez de cada ano)
-const modoAnual = () => anosComp.length > 0;
+const modoAnual = () => anosSel.length > 0;
 function aplicarModo(){
   if (M){ renderizarTitulo(); renderListas(); }
   $('fMesTxt').disabled = $('btnMesCal').disabled = modoAnual(); if (modoAnual()) abrirMesPop(false);
@@ -1755,7 +1755,10 @@ function aplicarModo(){
 const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const COR_ATUAL = '#C21A2B', COR_COMP = '#F8B133';
 const ANO_ATUAL = new Date().getFullYear(), MES_ATUAL = new Date().getMonth();
-let anosComp = [], cacheAnos = {};
+let anosComp = [], anosSel = [], cacheAnos = {};
+let ANO_BASE = ANO_ATUAL;                       // ano principal da Análise Anual (o mais recente marcado)
+const mesBase = () => ANO_BASE === ANO_ATUAL ? MES_ATUAL : 11;   // ano passado: acumula Jan–Dez
+function definirAnos(sel){ anosSel = sel.slice().sort((a, b) => b - a); ANO_BASE = anosSel[0] || ANO_ATUAL; anosComp = anosSel.slice(1); }
 const CORES_COMP = ['#F8B133','#00A2E8','#16A34A','#7C3AED','#0D9488','#DB2777','#78350F'];
 const corComp = i => CORES_COMP[i % CORES_COMP.length];
 const compsDe = fn => anosComp.map((ano, i) => ({ ano, cor: corComp(i), v: fn(ano) }));
@@ -1804,9 +1807,9 @@ function serieAno(ano){
 function prepararHistorico(){
   cacheAnos = {}; for (const k in cacheAnoDet) delete cacheAnoDet[k];
   const anos = [...new Set([...ROTAS.map(r => r.data_criacao && +r.data_criacao.slice(0,4)), ...LUCRO.map(l => l.data_recebimento && +String(l.data_recebimento).slice(0,4))])]
-    .filter(a => a && a < ANO_ATUAL).sort((a,b) => b - a);
-  anosComp = anosComp.filter(a => anos.includes(a));
-  $('fCompLista').innerHTML = anos.length ? anos.map(a => `<label><input type="checkbox" value="${a}"${anosComp.includes(a) ? ' checked' : ''}>${a}<i></i></label>`).join('')
+    .filter(a => a && a <= ANO_ATUAL).sort((a,b) => b - a);
+  anosSel = anosSel.filter(a => anos.includes(a)); definirAnos(anosSel);
+  $('fCompLista').innerHTML = anos.length ? anos.map(a => `<label><input type="checkbox" value="${a}"${anosSel.includes(a) ? ' checked' : ''}>${a}<i></i></label>`).join('')
     : '<div class="vazio">Nenhum ano anterior com dados</div>';
   marcarCoresComp(); rotuloComp();
   aplicarModo();
@@ -1814,7 +1817,7 @@ function prepararHistorico(){
 const anosMarcados = () => [...$('fCompPainel').querySelectorAll('input:checked')].map(i => +i.value).sort((a,b) => b - a);
 function marcarCoresComp(){            // mostra no painel a cor que cada ano marcado terá no gráfico
   const m = anosMarcados();
-  $('fCompPainel').querySelectorAll('label').forEach(l => { const a = +l.querySelector('input').value, k = m.indexOf(a); l.querySelector('i').style.background = k < 0 ? 'transparent' : corComp(k); });
+  $('fCompPainel').querySelectorAll('label').forEach(l => { const a = +l.querySelector('input').value, k = m.indexOf(a); l.querySelector('i').style.background = k < 0 ? 'transparent' : k === 0 ? COR_ATUAL : corComp(k - 1); });   // o mais recente marcado é o ano principal
 }
 function rotuloComp(){ const m = anosMarcados(); $('fCompBtn').textContent = m.length ? m.join(', ') : 'Sem comparação'; }
 function abrirPainelComp(abrir){ $('fCompPainel').classList.toggle('hidden', !abrir); $('fCompBtn').setAttribute('aria-expanded', abrir); }
@@ -1822,7 +1825,7 @@ $('fCompBtn').onclick = e => { e.stopPropagation(); abrirPainelComp($('fCompPain
 $('fCompPainel').addEventListener('change', () => { marcarCoresComp(); rotuloComp(); });
 document.addEventListener('click', e => { if (!e.target.closest('#fComparar')) abrirPainelComp(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') abrirPainelComp(false); });
-$('btnAplicar').onclick = () => { anosComp = anosMarcados(); abrirPainelComp(false); aplicarModo(); };
+$('btnAplicar').onclick = () => { definirAnos(anosMarcados()); abrirPainelComp(false); aplicarModo(); };
 
 function valoresDe(def, serie){
   if (!serie) return MESES.map(() => null);
@@ -1850,10 +1853,10 @@ const fmtV = (v, media, moeda) => v == null ? '–' : moeda ? fmtBRL(v) : media 
 const ultimoHist = {};
 let histResize; window.addEventListener('resize', () => { clearTimeout(histResize); histResize = setTimeout(() => { if (modoAnual()) renderHistorico(); }, 200); });
 function renderHistorico(){
-  const sA = serieAno(ANO_ATUAL), sCs = anosComp.map(serieAno);
+  const sA = serieAno(ANO_BASE), sCs = anosComp.map(serieAno);
   const gl = $('gridHist').clientWidth || 1200, cols = gl >= 1500 ? 3 : gl > 884 ? 2 : 1;
   const largCard = Math.max(320, Math.round((gl - 16 * (cols - 1)) / cols - 34)), altCard = largCard > 500 ? 260 : 210;
-  $('legenda').innerHTML = `<span><i style="background:${COR_ATUAL}"></i>${ANO_ATUAL}</span>` +
+  $('legenda').innerHTML = `<span><i style="background:${COR_ATUAL}"></i>${ANO_BASE}</span>` +
     anosComp.map((a, i) => `<span><i style="background:${corComp(i)}"></i>${a}</span>`).join('');
   $('gridHist').innerHTML = HIST.filter(def => (!def.lucro || veLucro()) && (def.proc ? modoProc() : !(def.semProc && modoProc()))).map(def => {
     const seletor = def.id === 'lucro' && FILTROS_H.some(F => !['vendedor','agente','cia','produto'].includes(F.id) && temF(F.id)) ? '<div class="aviso-f">Lucro vem dos processos: aqui valem só os filtros de vendedor, produto, agente e armador/cia</div>'
@@ -1867,13 +1870,13 @@ function renderHistorico(){
       dedicado = htmlMulti('card:' + def.id, `Todos (${def.dedicado})`, ops, selCard[def.id] || [], `Filtrar ${def.dedicado}`);
     }
     const a = valoresDe(def, sA), comps = anosComp.map((ano, i) => ({ ano, cor: corComp(i), v: valoresDe(def, sCs[i]) }));
-    const accA = acumulado(def, sA, MES_ATUAL);
-    let resumo = `Jan–${MESES[MES_ATUAL]}: <b>${fmtV(accA, def.media, def.moeda)}</b>`;
-    anosComp.forEach((ano, i) => resumo += textoComp(ano, accA, acumulado(def, sCs[i], MES_ATUAL), def));
+    const accA = acumulado(def, sA, mesBase());
+    let resumo = `Jan–${MESES[mesBase()]}: <b>${fmtV(accA, def.media, def.moeda)}</b>`;
+    anosComp.forEach((ano, i) => resumo += textoComp(ano, accA, acumulado(def, sCs[i], mesBase()), def));
     const lupaH = `<button class="lupa expandir" type="button" data-exp="${def.id}" title="Expandir gráfico" aria-label="Expandir gráfico"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>`;
     let extra = '', defG = { ...def, W: largCard, H: altCard };
     if (def.area){                 // área empilhada por vendedor, um painel por ano
-      const anosA = [ANO_ATUAL, ...anosComp], series = [sA, ...sCs];
+      const anosA = [ANO_BASE, ...anosComp], series = [sA, ...sCs];
       defG = { ...def, W: Math.max(gl - 34, 1000), H: 34 + (1 + anosComp.length) * 310, sel: selCard[def.id] || [], anosArea: anosA.map((ano, k) => ({ ano, meses: series[k].map(m => m ? m.lucroVendMap : null) })) };
       extra = tabelaLucroH(defG.anosArea);
     }
@@ -1970,7 +1973,7 @@ function clientesFiltrados(){
   return (CLIENTES || []).filter(c => naLista(filtroH.vendedor, c.vendedor || 'Sem vendedor') && naLista(filtroH.cliente, c.nome_completo));
 }
 function renderFiltrosH(){
-  const anos = [...new Set([ANO_ATUAL, mesSel.ano, ...anosComp])], linhas = anos.flatMap(a => detalheAno(a));
+  const anos = [...new Set([ANO_BASE, mesSel.ano, ...anosComp])], linhas = anos.flatMap(a => detalheAno(a));
   $('comboFiltros').innerHTML = FILTROS_H.map(F => {
     const cont = new Map();
     linhas.filter(d => passaH(d, F.id)).forEach(d => new Set(F.val(d)).forEach(v => cont.set(v, (cont.get(v) || 0) + 1)));
@@ -2019,7 +2022,7 @@ function fecharOutros(){ $('modalOutros').classList.add('hidden'); }
 document.addEventListener('click', e => { if (e.target.closest('[data-outros]')) abrirOutros(); else if (e.target.id === 'modalOutros') fecharOutros(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modalOutros').classList.contains('hidden')){ e.stopImmediatePropagation(); fecharOutros(); } }, true);
 function tabelaLucroH(anosArea){
-  const vends = ordemVendLucro(anosArea), ate = MES_ATUAL;
+  const vends = ordemVendLucro(anosArea), ate = mesBase();
   const soma = (A, k) => A.meses.slice(0, ate + 1).reduce((s, mp) => s + (mp ? (mp.get(k) || 0) : 0), 0);
   const tot = A => A.meses.slice(0, ate + 1).reduce((s, mp) => s + (mp ? [...mp.values()].reduce((x, y) => x + y, 0) : 0), 0);
   const cab = anosArea.map(A => `<th class="n">${A.ano} <small>Jan–${MESES[ate]}</small></th>`).join('') + (anosArea.length > 1 ? `<th class="n">Var. vs ${anosArea[1].ano}</th>` : '');
@@ -2107,7 +2110,7 @@ function graficoCombo(a, comps, def){       // barras = ano atual mês a mês (c
     });
   });
   MESES.forEach((mes, i) => {
-    let t = `${mes} — ${ANO_ATUAL}: ${a[i] == null ? '—' : fmtBRL(a[i])}`;
+    let t = `${mes} — ${ANO_BASE}: ${a[i] == null ? '—' : fmtBRL(a[i])}`;
     comps.forEach(c => t += ` · ${c.ano}: ${c.v[i] == null ? '—' : fmtBRL(c.v[i])}`);
     s += `<rect class="hit" x="${(x(i) - gw / 2).toFixed(1)}" y="${T}" width="${gw.toFixed(1)}" height="${H - T - B}" data-t="${esc(t)}"/>`;
   });
@@ -2178,7 +2181,7 @@ function graficoH(a, comps, def){
       s += `<path d="M${L},${yy} H${L + w - r} Q${L + w},${yy} ${L + w},${yy + r} V${yy + bhR - r} Q${L + w},${yy + bhR} ${L + w - r},${yy + bhR} H${L} Z" fill="${se.cor}"/>`;
       s += `<text class="vl" x="${(L + w + 4).toFixed(1)}" y="${(yy + bhR / 2 + fs * 0.35).toFixed(1)}" style="font-size:${fs}px">${rot(v)}</text>`;
     });
-    let t = `${mes} — ${ANO_ATUAL}: ${a[i] == null ? '—' : fmtV(a[i], def.media, def.moeda)}`;
+    let t = `${mes} — ${ANO_BASE}: ${a[i] == null ? '—' : fmtV(a[i], def.media, def.moeda)}`;
     comps.forEach(c => t += ` · ${c.ano}: ${c.v[i] == null ? '—' : fmtV(c.v[i], def.media, def.moeda)}`);
     s += `<rect class="hit" x="${L}" y="${(T + altMes * i).toFixed(1)}" width="${W - L - R}" height="${altMes.toFixed(1)}" data-t="${esc(t)}"/>`;
   });
@@ -2228,7 +2231,7 @@ function grafico(a, comps, def){
     const x0 = cx - (n * bw + (n - 1) * gap) / 2;
     series.forEach((se, k) => s += barra(x0 + k * (bw + gap), se.v[i], se.cor));
     s += `<text x="${cx}" y="${H-(G ? 9 : 6)}" text-anchor="middle">${mes}</text>`;
-    let t = `${mes} — ${ANO_ATUAL}: ${a[i] == null ? '—' : fmtV(a[i], def.media, def.moeda)}`;
+    let t = `${mes} — ${ANO_BASE}: ${a[i] == null ? '—' : fmtV(a[i], def.media, def.moeda)}`;
     comps.forEach(c => t += ` · ${c.ano}: ${c.v[i] == null ? '—' : fmtV(c.v[i], def.media, def.moeda)}`);
     s += `<rect class="hit" x="${L + gw*i}" y="${T}" width="${gw}" height="${H-T-B}" data-t="${esc(t)}"/>`;
   });
@@ -2416,7 +2419,7 @@ function fecharExpandido(){ expAberto = null; $('modalExp').classList.add('hidde
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-exp]'); if (b) abrirExpandido(b.dataset.exp); });
 document.addEventListener('click', e => {          // lista detalhada da visão anual (um bloco por ano)
   const b = e.target.closest && e.target.closest('[data-det-ano]'); if (!b) return;
-  const anos = [ANO_ATUAL, ...anosComp], clis = clientesFiltrados();
+  const anos = [ANO_BASE, ...anosComp], clis = clientesFiltrados();
   const fontes = anos.map(a => ({ rotulo: String(a), linhas: calcularMetricas([], clis, `${a}-01-01`, `${a}-12-31`, hojeISO()).novosClientes }));
   abrirDetalhe(b.dataset.detAno, fontes, `${anos.join(' x ')}`);
 });
