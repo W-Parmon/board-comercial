@@ -572,6 +572,8 @@
 
   .rk-bars .hb{grid-template-columns:minmax(90px,40%) 1fr 48px}
   .rk-bars .hb .fill{background:#16A34A}
+  .rk-sep-modal{border:0;height:5px;border-radius:3px;background:#666;margin:14px 0 10px}   /* separa Marítimo de Aéreo nos portos em comparação */
+
   .rk-bars .hb .rot em{font-style:normal;color:var(--cinza,#919191);font-size:10.5px;display:inline-block;min-width:16px}
   .kb-col{flex:0 0 230px}
   .kb-col .rk-bars .hb{grid-template-columns:1fr 34px;gap:2px 6px;padding:3px 0}
@@ -1980,8 +1982,8 @@ function rkSoma(serie, k, ate, comVazio){
   return [...t.entries()].filter(x => comVazio || !rkVazio(x[0])).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
 }
 const rkMes = (serie, k, i, comVazio) => { const m = serie && serie[i]; return m ? rkFonte(m, k).filter(x => comVazio || !rkVazio(x[0])) : []; };
-const rkLista = (pares, n) => { const L = pares.slice(0, n), max = Math.max(1, ...L.map(x => x[1]));
-  return L.length ? `<div class="hbars rk-bars">${L.map(([k, v], i) => `<div class="hb" data-t="${esc(k)}: ${fmt(v)}"><div class="rot"><em>${i + 1}</em>${esc(k)}</div><div class="trk"><div class="fill" style="width:${(100 * v / max).toFixed(2)}%"></div></div><div class="num">${fmt(v)}</div></div>`).join('')}</div>` : '<div class="vazio">Sem dados</div>'; };
+const rkLista = (pares, n, cor) => { const L = pares.slice(0, n), max = Math.max(1, ...L.map(x => x[1]));
+  return L.length ? `<div class="hbars rk-bars">${L.map(([k, v], i) => `<div class="hb" data-t="${esc(k)}: ${fmt(v)}"><div class="rot"><em>${i + 1}</em>${esc(k)}</div><div class="trk"><div class="fill" style="width:${(100 * v / max).toFixed(2)}%${cor ? ';background:' + cor : ''}"></div></div><div class="num">${fmt(v)}</div></div>`).join('')}</div>` : '<div class="vazio">Sem dados</div>'; };
 const CORES_ROSCA = ['#C21A2B','#F8B133','#00A2E8','#16A34A','#7C3AED','#0D9488','#F97316','#DB2777','#4B5563','#A16207'];
 // rosca: fatia mínima de 7% para a contagem ficar visível (a proporção real está no número e no %)
 function rkRosca(pares, n, corFn){
@@ -2004,19 +2006,22 @@ function rkRosca(pares, n, corFn){
   return `<div class="rk-rosca"><svg viewBox="0 0 200 200" role="img">${fatias}<g class="rk-num">${rots}</g><text x="${C}" y="${C - 2}" text-anchor="middle" class="rk-tot">${fmt(tot)}</text><text x="${C}" y="${C + 13}" text-anchor="middle" class="rk-totl">total</text></svg>
     <div class="leg-pz">${L.map(([rot, v], i) => `<div data-t="${esc(rot)}: ${fmt(v)} (${pct(v)})"><i style="background:${cor(rot, i)}"></i><span>${esc(rot)}</span><b>${fmt(v)}</b><em>${pct(v)}</em></div>`).join('')}</div></div>`;
 }
+const corAnoIdx = i => i ? corComp(i - 1) : COR_ATUAL;
 function rkBloco(k, n, sA, sCs, r){
-  r = r || {}; const vis = pares => r.rosca ? rkRosca(pares, n, r.cor) : rkLista(pares, n);
+  r = r || {}; const comp = anosComp.length > 0;
+  const vis = (pares, cor) => r.rosca && !(comp && r.lados && rankModo === 'anual') ? rkRosca(pares, n, r.cor) : rkLista(pares, n, comp ? cor : null);
   if (rankModo === 'anual'){
     const anos = [ANO_BASE, ...anosComp], ss = [sA, ...sCs], ate = mesBase();
-    return `<div class="rk-anos">${anos.map((a, i) => `<div class="rk-ano"><h5><i style="background:${i ? corComp(i - 1) : COR_ATUAL}"></i>${a} · Jan–${MESES[ate]}</h5>${vis(rkSoma(ss[i], k, ate, r.comVazio))}</div>`).join('')}</div>`;
+    return `<div class="rk-anos">${anos.map((a, i) => `<div class="rk-ano"><h5><i style="background:${corAnoIdx(i)}"></i>${a} · Jan–${MESES[ate]}</h5>${vis(rkSoma(ss[i], k, ate, r.comVazio), corAnoIdx(i))}</div>`).join('')}</div>`;
   }
-  return `<div class="kb">${MESES.slice(0, mesBase() + 1).map((mn, i) => `<div class="kb-col"><h5>${mn}/${ANO_BASE}</h5>${vis(rkMes(sA, k, i, r.comVazio))}</div>`).join('')}</div>`;
+  return `<div class="kb">${MESES.slice(0, mesBase() + 1).map((mn, i) => `<div class="kb-col"><h5>${mn}/${ANO_BASE}</h5>${vis(rkMes(sA, k, i, r.comVazio), COR_ATUAL)}</div>`).join('')}</div>`;
 }
 function renderRankings(sA, sCs){
   const un = modoProc() ? 'SIs criadas' : 'propostas criadas';
   const html = RANKS.filter(r => !(r.semProc && modoProc())).map(r => {
     let corpo;
     if (r.grupos) corpo = r.grupos.map(([nome, k]) => `<div class="rk-grupo"><h3>${nome}</h3>${rkBloco(k, r.n, sA, sCs)}</div>`).join('');
+    else if (r.lados && anosComp.length && rankModo === 'anual') corpo = r.lados.map(([lado, ls]) => ls.map(([t, k]) => `<div class="rk-grupo"><h3>${lado} · ${t}</h3>${rkBloco(k, r.n, sA, sCs, r)}</div>`).join('')).join('<hr class="rk-sep-modal">');
     else if (r.lados) corpo = `<div class="rk-lados">${r.lados.map(([lado, ls]) => `<div class="rk-lado"><h3 class="c">${lado}</h3>${ls.map(([t, k], i) => `${i ? '<hr class="pt-sep">' : ''}<h4>${t}</h4>${rkBloco(k, r.n, sA, sCs, r)}`).join('')}</div>`).join('')}</div>`;
     else corpo = rkBloco(r.k, r.n, sA, sCs, r);
     const nota = r.id === 'transp' ? (modoProc() ? 'Colunas Armador, Co-Loader e Cia do processo' : 'Pela proposta: Marítima FCL = Armador · Marítima LCL = Coloader · Aérea = Cia Aérea')
